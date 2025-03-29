@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRX 지수시세 시각화 (2025.03.25)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f6fa;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2f3640;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #273c75;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .bar-chart {
+            width: 100%;
+            height: 500px;
+            overflow-x: auto;
+        }
+        .bar-chart-container {
+            min-width: 1000px;
+        }
+        .bar {
+            position: relative;
+            height: 30px;
+            margin: 5px 0;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: white;
+            border-radius: 3px;
+        }
+        .bar-positive {
+            background-color: #e84118;
+        }
+        .bar-negative {
+            background-color: #0097e6;
+        }
+        .bar-volume {
+            background-color: #3742fa;
+        }
+        .bar-price {
+            background-color: #6c5ce7;
+        }
+        .bar-label {
+            width: 300px;
+            text-align: right;
+            padding-right: 15px;
+            font-size: 14px;
+            font-weight: normal;
+            color: #333;
+        }
+        .bar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .bar-value {
+            margin-left: 10px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 0 15px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            margin-right: 6px;
+            border-radius: 3px;
+        }
+        .summary-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #3742fa;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        .data-table th, .data-table td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        .data-table th {
+            background-color: #273c75;
+            color: white;
+            position: sticky;
+            top: 0;
+        }
+        .data-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .data-table tr:hover {
+            background-color: #f1f2f6;
+        }
+        .positive {
+            color: #e84118;
+        }
+        .negative {
+            color: #0097e6;
+        }
+        .table-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin: 30px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>KRX 지수시세 시각화 (2025.03.25 PM 11:52:35)</h1>
+
+        <div class="summary-box">
+            <p><strong>주요 특징:</strong></p>
+            <ul>
+                <li>KRX 철강이 <span class="negative">-3.20%</span>로 가장 큰 하락폭을 기록</li>
+                <li>KRX 자동차가 <span class="positive">+1.75%</span>로 가장 큰 상승폭을 기록</li>
+                <li>KRX TMI가 969,281로 가장 높은 거래량을 보임</li>
+                <li>KTOP 30이 8,067.71로 가장 높은 종가를 기록</li>
+            </ul>
+        </div>
+
+        <h2>전체 지수 등락률</h2>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color bar-positive"></div>
+                <span>상승</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color bar-negative"></div>
+                <span>하락</span>
+            </div>
+        </div>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="bar-chart-container" id="fluctuation-chart"></div>
+            </div>
+        </div>
+
+        <h2>주요 등락 지수 (상위 5개 상승/하락)</h2>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="bar-chart-container" id="top-movers-chart"></div>
+            </div>
+        </div>
+
+        <h2>거래량 상위 10개 지수</h2>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="bar-chart-container" id="volume-chart"></div>
+            </div>
+        </div>
+
+        <h2>종가 상위 10개 지수</h2>
+        <div class="chart-container">
+            <div class="bar-chart">
+                <div class="bar-chart-container" id="price-chart"></div>
+            </div>
+        </div>
+
+        <h2>전체 지수 데이터</h2>
+        <div class="table-container">
+            <table class="data-table" id="data-table">
+                <thead>
+                    <tr>
+                        <th>지수명</th>
+                        <th>종가</th>
+                        <th>등락률 (%)</th>
+                        <th>시가</th>
+                        <th>고가</th>
+                        <th>저가</th>
+                        <th>거래량</th>
+                        <th>거래대금</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const data = [
+                {"name":"코리아 밸류업 지수", "종가":1049.51, "등락률":-0.43, "시가":1064.25, "고가":1065.40, "저가":1048.59, "거래량":51409.0, "거래대금":3916877.0},
+                {"name":"KRX TMI", "종가":1583.77, "등락률":-0.72, "시가":1607.86, "고가":1609.37, "저가":1581.95, "거래량":969281.0, "거래대금":12246676.0},
+                {"name":"KRX 300", "종가":1613.39, "등락률":-0.69, "시가":1638.27, "고가":1639.88, "저가":1611.73, "거래량":139272.0, "거래대금":7861616.0},
+                {"name":"KRX 중대형 TMI", "종가":1567.39, "등락률":-0.71, "시가":1591.30, "고가":1592.80, "저가":1565.67, "거래량":296649.0, "거래대금":9686279.0},
+                {"name":"KRX 중형 TMI", "종가":1241.75, "등락률":-0.90, "시가":1258.11, "고가":1261.78, "저가":1238.20, "거래량":157377.0, "거래대금":1824663.0},
+                {"name":"KRX 소형 TMI", "종가":1310.30, "등락률":-1.01, "시가":1330.84, "고가":1332.90, "저가":1307.27, "거래량":527859.0, "거래대금":2229510.0},
+                {"name":"KRX 초소형 TMI", "종가":5105.35, "등락률":-0.53, "시가":5147.75, "고가":5162.07, "저가":5094.28, "거래량":144773.0, "거래대금":330886.0},
+                {"name":"KTOP 30", "종가":8067.71, "등락률":0.04, "시가":8128.64, "고가":8138.55, "저가":8052.04, "거래량":41327.0, "거래대금":3568161.0},
+                {"name":"KRX 100", "종가":5496.83, "등락률":-0.60, "시가":5579.76, "고가":5585.45, "저가":5491.82, "거래량":83995.0, "거래대금":6207604.0},
+                {"name":"KRX 자동차", "종가":1994.93, "등락률":1.75, "시가":2025.42, "고가":2029.64, "저가":1990.54, "거래량":19503.0, "거래대금":925642.0},
+                {"name":"KRX 반도체", "종가":3454.46, "등락률":-2.79, "시가":3584.95, "고가":3588.95, "저가":3454.46, "거래량":37600.0, "거래대금":1971987.0},
+                {"name":"KRX 헬스케어", "종가":3802.99, "등락률":0.56, "시가":3808.22, "고가":3847.85, "저가":3782.25, "거래량":32120.0, "거래대금":1286402.0},
+                {"name":"KRX 은행", "종가":885.71, "등락률":0.26, "시가":879.74, "고가":885.71, "저가":874.78, "거래량":7381.0, "거래대금":255281.0},
+                {"name":"KRX 에너지화학", "종가":2027.21, "등락률":-1.71, "시가":2077.48, "고가":2077.48, "저가":2022.37, "거래량":5833.0, "거래대금":284516.0},
+                {"name":"KRX 철강", "종가":2037.25, "등락률":-3.20, "시가":2142.88, "고가":2148.54, "저가":2028.62, "거래량":4230.0, "거래대금":216719.0},
+                {"name":"KRX 방송통신", "종가":673.57, "등락률":0.21, "시가":670.92, "고가":675.50, "저가":670.72, "거래량":1428.0, "거래대금":36497.0},
+                {"name":"KRX 건설", "종가":614.39, "등락률":0.37, "시가":615.49, "고가":623.92, "저가":612.15, "거래량":6580.0, "거래대금":122580.0},
+                {"name":"KRX 증권", "종가":809.81, "등락률":0.07, "시가":809.81, "고가":812.56, "저가":805.17, "거래량":4125.0, "거래대금":57039.0},
+                {"name":"KRX 기계장비", "종가":813.89, "등락률":-1.92, "시가":838.33, "고가":839.98, "저가":810.89, "거래량":29225.0, "거래대금":1450691.0},
+                {"name":"KRX 보험", "종가":1846.55, "등락률":-1.28, "시가":1853.54, "고가":1854.89, "저가":1837.88, "거래량":2274.0, "거래대금":83526.0},
+                {"name":"KRX 운송", "종가":1047.87, "등락률":-0.49, "시가":1053.97, "고가":1060.85, "저가":1041.62, "거래량":14017.0, "거래대금":131959.0},
+                {"name":"KRX 경기소비재", "종가":951.17, "등락률":0.07, "시가":952.44, "고가":956.67, "저가":945.90, "거래량":5600.0, "거래대금":108886.0},
+                {"name":"KRX 필수소비재", "종가":1204.23, "등락률":-0.90, "시가":1217.19, "고가":1219.07, "저가":1199.50, "거래량":4434.0, "거래대금":270176.0},
+                {"name":"KRX 미디어&엔터테인먼트", "종가":1793.89, "등락률":0.69, "시가":1787.81, "고가":1797.48, "저가":1773.51, "거래량":4148.0, "거래대금":289515.0},
+                {"name":"KRX 정보기술", "종가":1372.89, "등락률":-1.50, "시가":1408.46, "고가":1410.31, "저가":1372.16, "거래량":39036.0, "거래대금":2146652.0},
+                {"name":"KRX 유틸리티", "종가":543.31, "등락률":-0.12, "시가":546.29, "고가":550.28, "저가":540.50, "거래량":2807.0, "거래대금":64366.0},
+                {"name":"KRX 300 정보기술", "종가":2270.28, "등락률":-1.44, "시가":2327.60, "고가":2330.69, "저가":2268.57, "거래량":37542.0, "거래대금":2095393.0},
+                {"name":"KRX 300 금융", "종가":1087.98, "등락률":-0.20, "시가":1083.69, "고가":1088.44, "저가":1076.36, "거래량":11672.0, "거래대금":414765.0},
+                {"name":"KRX 300 자유소비재", "종가":1516.13, "등락률":1.49, "시가":1534.10, "고가":1537.18, "저가":1511.01, "거래량":9823.0, "거래대금":900198.0},
+                {"name":"KRX 300 산업재", "종가":824.43, "등락률":-1.71, "시가":844.63, "고가":846.76, "저가":821.79, "거래량":47033.0, "거래대금":2433913.0},
+                {"name":"KRX 300 헬스케어", "종가":3422.76, "등락률":0.29, "시가":3436.52, "고가":3464.91, "저가":3404.86, "거래량":15704.0, "거래대금":981447.0},
+                {"name":"KRX 300 커뮤니케이션서비스", "종가":1513.30, "등락률":0.72, "시가":1505.78, "고가":1513.61, "저가":1497.54, "거래량":4307.0, "거래대금":284188.0},
+                {"name":"KRX 300 소재", "종가":1289.13, "등락률":-1.75, "시가":1325.06, "고가":1326.39, "저가":1287.09, "거래량":7278.0, "거래대금":415310.0},
+                {"name":"KRX 300 필수소비재", "종가":1211.99, "등락률":-0.84, "시가":1225.13, "고가":1227.24, "저가":1206.46, "거래량":3007.0, "거래대금":240636.0}
+            ];
+
+            // Sort data by fluctuation rate
+            const sortedData = [...data].sort((a, b) => a.등락률 - b.등락률);
+            
+            // Extract top losers and gainers
+            const topLosers = sortedData.slice(0, 5);
+            const topGainers = sortedData.slice(-5).reverse();
+            const topMovers = [...topLosers, ...topGainers];
+            
+            // Sort by volume (top 10)
+            const volumeTopTen = [...data].sort((a, b) => b.거래량 - a.거래량).slice(0, 10);
+            
+            // Sort by closing price (top 10)
+            const priceTopTen = [...data].sort((a, b) => b.종가 - a.종가).slice(0, 10);
+
+            // Function to find max abs value for bar chart scaling
+            function findMaxAbs(data, key) {
+                return Math.max(...data.map(item => Math.abs(item[key])));
+            }
+
+            // Render fluctuation chart
+            const fluctuationChart = document.getElementById('fluctuation-chart');
+            const maxFluctuation = findMaxAbs(data, '등락률');
+            
+            sortedData.forEach(item => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.name;
+                barContainer.appendChild(label);
+                
+                const barWidth = Math.abs(item.등락률) / maxFluctuation * 70; // 70% max width
+                
+                const bar = document.createElement('div');
+                bar.className = `bar ${item.등락률 >= 0 ? 'bar-positive' : 'bar-negative'}`;
+                bar.style.width = `${barWidth}%`;
+                barContainer.appendChild(bar);
+                
+                const value = document.createElement('div');
+                value.className = 'bar-value';
+                value.textContent = `${item.등락률.toFixed(2)}%`;
+                barContainer.appendChild(value);
+                
+                fluctuationChart.appendChild(barContainer);
+            });
+
+            // Render top movers chart
+            const topMoversChart = document.getElementById('top-movers-chart');
+            const maxTopMovers = findMaxAbs(topMovers, '등락률');
+            
+            topMovers.forEach(item => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.name;
+                barContainer.appendChild(label);
+                
+                const barWidth = Math.abs(item.등락률) / maxTopMovers * 70; // 70% max width
+                
+                const bar = document.createElement('div');
+                bar.className = `bar ${item.등락률 >= 0 ? 'bar-positive' : 'bar-negative'}`;
+                bar.style.width = `${barWidth}%`;
+                barContainer.appendChild(bar);
+                
+                const value = document.createElement('div');
+                value.className = 'bar-value';
+                value.textContent = `${item.등락률.toFixed(2)}%`;
+                barContainer.appendChild(value);
+                
+                topMoversChart.appendChild(barContainer);
+            });
+
+            // Render volume chart
+            const volumeChart = document.getElementById('volume-chart');
+            const maxVolume = Math.max(...volumeTopTen.map(item => item.거래량));
+            
+            volumeTopTen.forEach(item => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.name;
+                barContainer.appendChild(label);
+                
+                const barWidth = item.거래량 / maxVolume * 80; // 80% max width
+                
+                const bar = document.createElement('div');
+                bar.className = 'bar bar-volume';
+                bar.style.width = `${barWidth}%`;
+                barContainer.appendChild(bar);
+                
+                const value = document.createElement('div');
+                value.className = 'bar-value';
+                value.textContent = item.거래량.toLocaleString();
+                barContainer.appendChild(value);
+                
+                volumeChart.appendChild(barContainer);
+            });
+
+            // Render price chart
+            const priceChart = document.getElementById('price-chart');
+            const maxPrice = Math.max(...priceTopTen.map(item => item.종가));
+            
+            priceTopTen.forEach(item => {
+                const barContainer = document.createElement('div');
+                barContainer.className = 'bar-container';
+                
+                const label = document.createElement('div');
+                label.className = 'bar-label';
+                label.textContent = item.name;
+                barContainer.appendChild(label);
+                
+                const barWidth = item.종가 / maxPrice * 80; // 80% max width
+                
+                const bar = document.createElement('div');
+                bar.className = 'bar bar-price';
+                bar.style.width = `${barWidth}%`;
+                barContainer.appendChild(bar);
+                
+                const value = document.createElement('div');
+                value.className = 'bar-value';
+                value.textContent = item.종가.toLocaleString();
+                barContainer.appendChild(value);
+                
+                priceChart.appendChild(barContainer);
+            });
+
+            // Render data table
+            const tableBody = document.getElementById('table-body');
+            
+            data.forEach(item => {
+                const row = document.createElement('tr');
+                
+                const nameCell = document.createElement('td');
+                nameCell.textContent = item.name;
+                row.appendChild(nameCell);
+                
+                const priceCell = document.createElement('td');
+                priceCell.textContent = item.종가.toLocaleString();
+                row.appendChild(priceCell);
+                
+                const fluctuationCell = document.createElement('td');
+                fluctuationCell.textContent = `${item.등락률.toFixed(2)}%`;
+                fluctuationCell.className = item.등락률 >= 0 ? 'positive' : 'negative';
+                row.appendChild(fluctuationCell);
+                
+                const openCell = document.createElement('td');
+                openCell.textContent = item.시가.toLocaleString();
+                row.appendChild(openCell);
+                
+                const highCell = document.createElement('td');
+                highCell.textContent = item.고가.toLocaleString();
+                row.appendChild(highCell);
+                
+                const lowCell = document.createElement('td');
+                lowCell.textContent = item.저가.toLocaleString();
+                row.appendChild(lowCell);
+                
+                const volumeCell = document.createElement('td');
+                volumeCell.textContent = item.거래량.toLocaleString();
+                row.appendChild(volumeCell);
+                
+                const valueCell = document.createElement('td');
+                valueCell.textContent = item.거래대금.toLocaleString();
+                row.appendChild(valueCell);
+                
+                tableBody.appendChild(row);
+            });
+        });
+    </script>
+</body>
+</html>
