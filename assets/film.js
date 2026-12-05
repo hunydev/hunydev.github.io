@@ -86,6 +86,7 @@ function setFlow(direction){
 function makeLane(index,count) {
   const element=document.createElement('section'),roll=document.createElement('div'),run=document.createElement('div');
   element.className='lane';element.dataset.lane=index;
+  element.setAttribute('data-nosnippet','');
   element.setAttribute('aria-label',copy.strip+' '+(index+1));
   roll.className='roll';run.className='run';
   const down=index%2===0;
