@@ -1,441 +1,386 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KRX 지수시세 시각화 (2025.03.25)</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background-color: #f5f6fa;
-            color: #333;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            padding: 20px;
-        }
-        h1 {
-            text-align: center;
-            color: #2f3640;
-            margin-bottom: 30px;
-        }
-        h2 {
-            color: #273c75;
-            margin-top: 30px;
-            margin-bottom: 15px;
-            border-bottom: 1px solid #ddd;
-            padding-bottom: 10px;
-        }
-        .chart-container {
-            margin: 30px 0;
-            padding: 20px;
-            background-color: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-        }
-        .bar-chart {
-            width: 100%;
-            height: 500px;
-            overflow-x: auto;
-        }
-        .bar-chart-container {
-            min-width: 1000px;
-        }
-        .bar {
-            position: relative;
-            height: 30px;
-            margin: 5px 0;
-            transition: width 0.5s ease;
-            display: flex;
-            align-items: center;
-            padding-left: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            color: white;
-            border-radius: 3px;
-        }
-        .bar-positive {
-            background-color: #e84118;
-        }
-        .bar-negative {
-            background-color: #0097e6;
-        }
-        .bar-volume {
-            background-color: #3742fa;
-        }
-        .bar-price {
-            background-color: #6c5ce7;
-        }
-        .bar-label {
-            width: 300px;
-            text-align: right;
-            padding-right: 15px;
-            font-size: 14px;
-            font-weight: normal;
-            color: #333;
-        }
-        .bar-container {
-            display: flex;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-        .bar-value {
-            margin-left: 10px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .legend {
-            display: flex;
-            justify-content: center;
-            margin: 20px 0;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            margin: 0 15px;
-        }
-        .legend-color {
-            width: 20px;
-            height: 20px;
-            margin-right: 6px;
-            border-radius: 3px;
-        }
-        .summary-box {
-            background-color: #f8f9fa;
-            border-left: 4px solid #3742fa;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 0 4px 4px 0;
-        }
-        .data-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        .data-table th, .data-table td {
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-        .data-table th {
-            background-color: #273c75;
-            color: white;
-            position: sticky;
-            top: 0;
-        }
-        .data-table tr:nth-child(even) {
-            background-color: #f8f9fa;
-        }
-        .data-table tr:hover {
-            background-color: #f1f2f6;
-        }
-        .positive {
-            color: #e84118;
-        }
-        .negative {
-            color: #0097e6;
-        }
-        .table-container {
-            max-height: 500px;
-            overflow-y: auto;
-            margin: 30px 0;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>KRX 지수시세 시각화 (2025.03.25 PM 11:52:35)</h1>
-
-        <div class="summary-box">
-            <p><strong>주요 특징:</strong></p>
-            <ul>
-                <li>KRX 철강이 <span class="negative">-3.20%</span>로 가장 큰 하락폭을 기록</li>
-                <li>KRX 자동차가 <span class="positive">+1.75%</span>로 가장 큰 상승폭을 기록</li>
-                <li>KRX TMI가 969,281로 가장 높은 거래량을 보임</li>
-                <li>KTOP 30이 8,067.71로 가장 높은 종가를 기록</li>
-            </ul>
-        </div>
-
-        <h2>전체 지수 등락률</h2>
-        <div class="legend">
-            <div class="legend-item">
-                <div class="legend-color bar-positive"></div>
-                <span>상승</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-color bar-negative"></div>
-                <span>하락</span>
-            </div>
-        </div>
-        <div class="chart-container">
-            <div class="bar-chart">
-                <div class="bar-chart-container" id="fluctuation-chart"></div>
-            </div>
-        </div>
-
-        <h2>주요 등락 지수 (상위 5개 상승/하락)</h2>
-        <div class="chart-container">
-            <div class="bar-chart">
-                <div class="bar-chart-container" id="top-movers-chart"></div>
-            </div>
-        </div>
-
-        <h2>거래량 상위 10개 지수</h2>
-        <div class="chart-container">
-            <div class="bar-chart">
-                <div class="bar-chart-container" id="volume-chart"></div>
-            </div>
-        </div>
-
-        <h2>종가 상위 10개 지수</h2>
-        <div class="chart-container">
-            <div class="bar-chart">
-                <div class="bar-chart-container" id="price-chart"></div>
-            </div>
-        </div>
-
-        <h2>전체 지수 데이터</h2>
-        <div class="table-container">
-            <table class="data-table" id="data-table">
-                <thead>
-                    <tr>
-                        <th>지수명</th>
-                        <th>종가</th>
-                        <th>등락률 (%)</th>
-                        <th>시가</th>
-                        <th>고가</th>
-                        <th>저가</th>
-                        <th>거래량</th>
-                        <th>거래대금</th>
-                    </tr>
-                </thead>
-                <tbody id="table-body">
-                    <!-- Data will be inserted here -->
-                </tbody>
-            </table>
-        </div>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171714">
+<meta name="description" content="후니데브가 만든 서비스, 앱, 개발 도구를 살펴보세요.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<title>후니데브</title>
+<link rel="stylesheet" href="assets/film.css">
+<header class="mast">
+  <div class="identity"><h1><img class="brand-logo" src="assets/logo.png" alt="">후니데브</h1></div>
+  <div class="controls"><span class="tally"><strong id="total"></strong>개 프로젝트</span>
+    <a class="language" href="en/" hreflang="en" lang="en" aria-label="English">EN</a>
+    <button class="motion-button" type="button" id="motion" aria-label="자동 재생" aria-pressed="true"><i class="motion-glyph" aria-hidden="true"></i><span>일시정지</span></button></div>
+</header>
+<main id="wall" aria-label="후니데브 프로젝트"></main>
+<footer class="imprint"><span class="domain">hunydev.com</span><span class="mouse-hint">휠 ↓ 정방향 · 휠 ↑ 역방향 · 클릭해서 자세히 보기</span><span class="touch-hint">밀어서 탐색 · 탭해서 자세히 보기</span></footer>
+<dialog id="details" aria-labelledby="detail-title" aria-describedby="detail-text">
+  <div class="detail-layout">
+    <div class="detail-tools">
+      <span class="sheet-kind" id="detail-category"></span>
+      <button type="button" class="close" autofocus>
+        <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        닫기
+      </button>
     </div>
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const data = [
-                {"name":"코리아 밸류업 지수", "종가":1049.51, "등락률":-0.43, "시가":1064.25, "고가":1065.40, "저가":1048.59, "거래량":51409.0, "거래대금":3916877.0},
-                {"name":"KRX TMI", "종가":1583.77, "등락률":-0.72, "시가":1607.86, "고가":1609.37, "저가":1581.95, "거래량":969281.0, "거래대금":12246676.0},
-                {"name":"KRX 300", "종가":1613.39, "등락률":-0.69, "시가":1638.27, "고가":1639.88, "저가":1611.73, "거래량":139272.0, "거래대금":7861616.0},
-                {"name":"KRX 중대형 TMI", "종가":1567.39, "등락률":-0.71, "시가":1591.30, "고가":1592.80, "저가":1565.67, "거래량":296649.0, "거래대금":9686279.0},
-                {"name":"KRX 중형 TMI", "종가":1241.75, "등락률":-0.90, "시가":1258.11, "고가":1261.78, "저가":1238.20, "거래량":157377.0, "거래대금":1824663.0},
-                {"name":"KRX 소형 TMI", "종가":1310.30, "등락률":-1.01, "시가":1330.84, "고가":1332.90, "저가":1307.27, "거래량":527859.0, "거래대금":2229510.0},
-                {"name":"KRX 초소형 TMI", "종가":5105.35, "등락률":-0.53, "시가":5147.75, "고가":5162.07, "저가":5094.28, "거래량":144773.0, "거래대금":330886.0},
-                {"name":"KTOP 30", "종가":8067.71, "등락률":0.04, "시가":8128.64, "고가":8138.55, "저가":8052.04, "거래량":41327.0, "거래대금":3568161.0},
-                {"name":"KRX 100", "종가":5496.83, "등락률":-0.60, "시가":5579.76, "고가":5585.45, "저가":5491.82, "거래량":83995.0, "거래대금":6207604.0},
-                {"name":"KRX 자동차", "종가":1994.93, "등락률":1.75, "시가":2025.42, "고가":2029.64, "저가":1990.54, "거래량":19503.0, "거래대금":925642.0},
-                {"name":"KRX 반도체", "종가":3454.46, "등락률":-2.79, "시가":3584.95, "고가":3588.95, "저가":3454.46, "거래량":37600.0, "거래대금":1971987.0},
-                {"name":"KRX 헬스케어", "종가":3802.99, "등락률":0.56, "시가":3808.22, "고가":3847.85, "저가":3782.25, "거래량":32120.0, "거래대금":1286402.0},
-                {"name":"KRX 은행", "종가":885.71, "등락률":0.26, "시가":879.74, "고가":885.71, "저가":874.78, "거래량":7381.0, "거래대금":255281.0},
-                {"name":"KRX 에너지화학", "종가":2027.21, "등락률":-1.71, "시가":2077.48, "고가":2077.48, "저가":2022.37, "거래량":5833.0, "거래대금":284516.0},
-                {"name":"KRX 철강", "종가":2037.25, "등락률":-3.20, "시가":2142.88, "고가":2148.54, "저가":2028.62, "거래량":4230.0, "거래대금":216719.0},
-                {"name":"KRX 방송통신", "종가":673.57, "등락률":0.21, "시가":670.92, "고가":675.50, "저가":670.72, "거래량":1428.0, "거래대금":36497.0},
-                {"name":"KRX 건설", "종가":614.39, "등락률":0.37, "시가":615.49, "고가":623.92, "저가":612.15, "거래량":6580.0, "거래대금":122580.0},
-                {"name":"KRX 증권", "종가":809.81, "등락률":0.07, "시가":809.81, "고가":812.56, "저가":805.17, "거래량":4125.0, "거래대금":57039.0},
-                {"name":"KRX 기계장비", "종가":813.89, "등락률":-1.92, "시가":838.33, "고가":839.98, "저가":810.89, "거래량":29225.0, "거래대금":1450691.0},
-                {"name":"KRX 보험", "종가":1846.55, "등락률":-1.28, "시가":1853.54, "고가":1854.89, "저가":1837.88, "거래량":2274.0, "거래대금":83526.0},
-                {"name":"KRX 운송", "종가":1047.87, "등락률":-0.49, "시가":1053.97, "고가":1060.85, "저가":1041.62, "거래량":14017.0, "거래대금":131959.0},
-                {"name":"KRX 경기소비재", "종가":951.17, "등락률":0.07, "시가":952.44, "고가":956.67, "저가":945.90, "거래량":5600.0, "거래대금":108886.0},
-                {"name":"KRX 필수소비재", "종가":1204.23, "등락률":-0.90, "시가":1217.19, "고가":1219.07, "저가":1199.50, "거래량":4434.0, "거래대금":270176.0},
-                {"name":"KRX 미디어&엔터테인먼트", "종가":1793.89, "등락률":0.69, "시가":1787.81, "고가":1797.48, "저가":1773.51, "거래량":4148.0, "거래대금":289515.0},
-                {"name":"KRX 정보기술", "종가":1372.89, "등락률":-1.50, "시가":1408.46, "고가":1410.31, "저가":1372.16, "거래량":39036.0, "거래대금":2146652.0},
-                {"name":"KRX 유틸리티", "종가":543.31, "등락률":-0.12, "시가":546.29, "고가":550.28, "저가":540.50, "거래량":2807.0, "거래대금":64366.0},
-                {"name":"KRX 300 정보기술", "종가":2270.28, "등락률":-1.44, "시가":2327.60, "고가":2330.69, "저가":2268.57, "거래량":37542.0, "거래대금":2095393.0},
-                {"name":"KRX 300 금융", "종가":1087.98, "등락률":-0.20, "시가":1083.69, "고가":1088.44, "저가":1076.36, "거래량":11672.0, "거래대금":414765.0},
-                {"name":"KRX 300 자유소비재", "종가":1516.13, "등락률":1.49, "시가":1534.10, "고가":1537.18, "저가":1511.01, "거래량":9823.0, "거래대금":900198.0},
-                {"name":"KRX 300 산업재", "종가":824.43, "등락률":-1.71, "시가":844.63, "고가":846.76, "저가":821.79, "거래량":47033.0, "거래대금":2433913.0},
-                {"name":"KRX 300 헬스케어", "종가":3422.76, "등락률":0.29, "시가":3436.52, "고가":3464.91, "저가":3404.86, "거래량":15704.0, "거래대금":981447.0},
-                {"name":"KRX 300 커뮤니케이션서비스", "종가":1513.30, "등락률":0.72, "시가":1505.78, "고가":1513.61, "저가":1497.54, "거래량":4307.0, "거래대금":284188.0},
-                {"name":"KRX 300 소재", "종가":1289.13, "등락률":-1.75, "시가":1325.06, "고가":1326.39, "저가":1287.09, "거래량":7278.0, "거래대금":415310.0},
-                {"name":"KRX 300 필수소비재", "종가":1211.99, "등락률":-0.84, "시가":1225.13, "고가":1227.24, "저가":1206.46, "거래량":3007.0, "거래대금":240636.0}
-            ];
-
-            // Sort data by fluctuation rate
-            const sortedData = [...data].sort((a, b) => a.등락률 - b.등락률);
-            
-            // Extract top losers and gainers
-            const topLosers = sortedData.slice(0, 5);
-            const topGainers = sortedData.slice(-5).reverse();
-            const topMovers = [...topLosers, ...topGainers];
-            
-            // Sort by volume (top 10)
-            const volumeTopTen = [...data].sort((a, b) => b.거래량 - a.거래량).slice(0, 10);
-            
-            // Sort by closing price (top 10)
-            const priceTopTen = [...data].sort((a, b) => b.종가 - a.종가).slice(0, 10);
-
-            // Function to find max abs value for bar chart scaling
-            function findMaxAbs(data, key) {
-                return Math.max(...data.map(item => Math.abs(item[key])));
-            }
-
-            // Render fluctuation chart
-            const fluctuationChart = document.getElementById('fluctuation-chart');
-            const maxFluctuation = findMaxAbs(data, '등락률');
-            
-            sortedData.forEach(item => {
-                const barContainer = document.createElement('div');
-                barContainer.className = 'bar-container';
-                
-                const label = document.createElement('div');
-                label.className = 'bar-label';
-                label.textContent = item.name;
-                barContainer.appendChild(label);
-                
-                const barWidth = Math.abs(item.등락률) / maxFluctuation * 70; // 70% max width
-                
-                const bar = document.createElement('div');
-                bar.className = `bar ${item.등락률 >= 0 ? 'bar-positive' : 'bar-negative'}`;
-                bar.style.width = `${barWidth}%`;
-                barContainer.appendChild(bar);
-                
-                const value = document.createElement('div');
-                value.className = 'bar-value';
-                value.textContent = `${item.등락률.toFixed(2)}%`;
-                barContainer.appendChild(value);
-                
-                fluctuationChart.appendChild(barContainer);
-            });
-
-            // Render top movers chart
-            const topMoversChart = document.getElementById('top-movers-chart');
-            const maxTopMovers = findMaxAbs(topMovers, '등락률');
-            
-            topMovers.forEach(item => {
-                const barContainer = document.createElement('div');
-                barContainer.className = 'bar-container';
-                
-                const label = document.createElement('div');
-                label.className = 'bar-label';
-                label.textContent = item.name;
-                barContainer.appendChild(label);
-                
-                const barWidth = Math.abs(item.등락률) / maxTopMovers * 70; // 70% max width
-                
-                const bar = document.createElement('div');
-                bar.className = `bar ${item.등락률 >= 0 ? 'bar-positive' : 'bar-negative'}`;
-                bar.style.width = `${barWidth}%`;
-                barContainer.appendChild(bar);
-                
-                const value = document.createElement('div');
-                value.className = 'bar-value';
-                value.textContent = `${item.등락률.toFixed(2)}%`;
-                barContainer.appendChild(value);
-                
-                topMoversChart.appendChild(barContainer);
-            });
-
-            // Render volume chart
-            const volumeChart = document.getElementById('volume-chart');
-            const maxVolume = Math.max(...volumeTopTen.map(item => item.거래량));
-            
-            volumeTopTen.forEach(item => {
-                const barContainer = document.createElement('div');
-                barContainer.className = 'bar-container';
-                
-                const label = document.createElement('div');
-                label.className = 'bar-label';
-                label.textContent = item.name;
-                barContainer.appendChild(label);
-                
-                const barWidth = item.거래량 / maxVolume * 80; // 80% max width
-                
-                const bar = document.createElement('div');
-                bar.className = 'bar bar-volume';
-                bar.style.width = `${barWidth}%`;
-                barContainer.appendChild(bar);
-                
-                const value = document.createElement('div');
-                value.className = 'bar-value';
-                value.textContent = item.거래량.toLocaleString();
-                barContainer.appendChild(value);
-                
-                volumeChart.appendChild(barContainer);
-            });
-
-            // Render price chart
-            const priceChart = document.getElementById('price-chart');
-            const maxPrice = Math.max(...priceTopTen.map(item => item.종가));
-            
-            priceTopTen.forEach(item => {
-                const barContainer = document.createElement('div');
-                barContainer.className = 'bar-container';
-                
-                const label = document.createElement('div');
-                label.className = 'bar-label';
-                label.textContent = item.name;
-                barContainer.appendChild(label);
-                
-                const barWidth = item.종가 / maxPrice * 80; // 80% max width
-                
-                const bar = document.createElement('div');
-                bar.className = 'bar bar-price';
-                bar.style.width = `${barWidth}%`;
-                barContainer.appendChild(bar);
-                
-                const value = document.createElement('div');
-                value.className = 'bar-value';
-                value.textContent = item.종가.toLocaleString();
-                barContainer.appendChild(value);
-                
-                priceChart.appendChild(barContainer);
-            });
-
-            // Render data table
-            const tableBody = document.getElementById('table-body');
-            
-            data.forEach(item => {
-                const row = document.createElement('tr');
-                
-                const nameCell = document.createElement('td');
-                nameCell.textContent = item.name;
-                row.appendChild(nameCell);
-                
-                const priceCell = document.createElement('td');
-                priceCell.textContent = item.종가.toLocaleString();
-                row.appendChild(priceCell);
-                
-                const fluctuationCell = document.createElement('td');
-                fluctuationCell.textContent = `${item.등락률.toFixed(2)}%`;
-                fluctuationCell.className = item.등락률 >= 0 ? 'positive' : 'negative';
-                row.appendChild(fluctuationCell);
-                
-                const openCell = document.createElement('td');
-                openCell.textContent = item.시가.toLocaleString();
-                row.appendChild(openCell);
-                
-                const highCell = document.createElement('td');
-                highCell.textContent = item.고가.toLocaleString();
-                row.appendChild(highCell);
-                
-                const lowCell = document.createElement('td');
-                lowCell.textContent = item.저가.toLocaleString();
-                row.appendChild(lowCell);
-                
-                const volumeCell = document.createElement('td');
-                volumeCell.textContent = item.거래량.toLocaleString();
-                row.appendChild(volumeCell);
-                
-                const valueCell = document.createElement('td');
-                valueCell.textContent = item.거래대금.toLocaleString();
-                row.appendChild(valueCell);
-                
-                tableBody.appendChild(row);
-            });
-        });
-    </script>
-</body>
+    <div class="detail-heading">
+      <h2 id="detail-title" aria-live="polite" aria-atomic="true"></h2>
+      <span class="sheet-domain"></span>
+    </div>
+    <figure class="detail-visual">
+      <div class="film-mount"><img class="shot" id="detail-image" width="1440" height="900" decoding="async" alt=""></div>
+      <figcaption class="viewer-controls">
+        <span class="sheet-count"><b id="detail-number"></b><span>/</span><output id="detail-total" aria-live="off"></output></span>
+        <nav class="sheet-nav" aria-label="프로젝트 탐색">
+          <button type="button" class="previous" aria-label="이전 프로젝트" aria-keyshortcuts="ArrowLeft" title="이전 프로젝트">
+            <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="next" aria-label="다음 프로젝트" aria-keyshortcuts="ArrowRight" title="다음 프로젝트">
+            <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </nav>
+      </figcaption>
+    </figure>
+    <p class="sheet-summary" id="detail-text"></p>
+    <div class="sheet-action">
+      <a class="visit" href="#" target="_blank" rel="noopener noreferrer">
+        사이트 열기<svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </div>
+  </div>
+</dialog>
+<template id="frame-template"><div class="frame"><button class="plate" type="button" aria-haspopup="dialog"><span class="titlebar"><span class="title"></span><span class="category"></span></span><span class="window"><img alt="" draggable="false"></span></button><div class="print" aria-hidden="true"><span></span><i></i></div></div></template>
+<script>
+const works=[
+  {
+    "host": "huny.dev",
+    "url": "https://huny.dev/?open=welcome",
+    "title": "huny.dev",
+    "category": "포트폴리오",
+    "description": "코드 에디터처럼 구성한 후니데브의 홈페이지입니다. Welcome 탭에서 작업과 앱, 문서, 개발 노트를 찾아볼 수 있습니다.",
+    "tint": "#ff8258",
+    "zoom": 1.03,
+    "origin": "35% 35%",
+    "image": "assets/projects/huny.dev.webp"
+  },
+  {
+    "host": "riano.app",
+    "url": "https://riano.app/",
+    "title": "Riano",
+    "category": "인터랙티브 학습",
+    "description": "수학과 과학 개념을 시각화한 학습 사이트입니다. 변수를 바꿔 가며 그래프와 시뮬레이션이 어떻게 달라지는지 살펴볼 수 있습니다.",
+    "tint": "#f79b73",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/riano.app.webp"
+  },
+  {
+    "host": "help.huny.dev",
+    "url": "https://help.huny.dev/",
+    "title": "원격 지원",
+    "category": "화면 공유",
+    "description": "도움받는 사람이 화면을 공유하고 세션 코드를 알려주면, 지원 담당자가 같은 화면을 보며 안내할 수 있습니다.",
+    "tint": "#b0c9e0",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/help.huny.dev.webp"
+  },
+  {
+    "host": "qa.huny.dev",
+    "url": "https://qa.huny.dev/",
+    "title": "qa-hub",
+    "category": "소프트웨어 테스트",
+    "description": "테스터가 채팅으로 문제를 설명하면 AI가 필요한 내용을 되묻고 재현 절차를 담은 버그 티켓을 작성합니다. 수정 후에는 제보한 테스터에게 다시 확인을 요청합니다.",
+    "tint": "#e1bea7",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/qa.huny.dev.webp"
+  },
+  {
+    "host": "blog.huny.dev",
+    "url": "https://blog.huny.dev/",
+    "title": "Huny’s Dev Blog",
+    "category": "개발 블로그",
+    "description": "후니데브가 AI와 소프트웨어 개발을 주제로 쓴 글을 모았습니다. 써 본 도구와 기술을 코드 예제와 함께 소개합니다.",
+    "tint": "#e1d3aa",
+    "zoom": 1.1,
+    "origin": "50% 52%",
+    "image": "assets/projects/blog.huny.dev.webp"
+  },
+  {
+    "host": "app.huny.dev",
+    "url": "https://app.huny.dev/",
+    "title": "Huny Companion",
+    "category": "앱 콘셉트",
+    "description": "개발할 때 곁에 두는 작은 단짝 Huny의 웹 프리뷰입니다. 가상 앱에서 집중 타이머를 켜고, 코드 스니펫과 터미널 메모를 살펴볼 수 있습니다.",
+    "tint": "#f1c1a2",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/app.huny.dev.webp"
+  },
+  {
+    "host": "wavespec.huny.dev",
+    "url": "https://wavespec.huny.dev/",
+    "title": "WaveSpec",
+    "category": "오디오 분석",
+    "description": "오디오나 영상 파일을 브라우저에서 열어 코덱과 라우드니스를 확인합니다. 음성의 피치와 포먼트, 음악의 템포도 파일 업로드 없이 분석합니다.",
+    "tint": "#bfb2f6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/wavespec.huny.dev.webp"
+  },
+  {
+    "host": "call.huny.dev",
+    "url": "https://call.huny.dev/",
+    "title": "후니콜",
+    "category": "AI 커뮤니케이션",
+    "description": "AI 에이전트가 전화로 질문하고 문자나 알림으로 소식을 전합니다. 어떤 채널로 연락받을지 상황에 맞게 고를 수 있습니다.",
+    "tint": "#febc92",
+    "zoom": 1.13,
+    "origin": "57% 50%",
+    "image": "assets/projects/call.huny.dev.webp"
+  },
+  {
+    "host": "smtp.huny.dev",
+    "url": "https://smtp.huny.dev/",
+    "title": "Postdrop",
+    "category": "메일 진단",
+    "description": "메일이 전송되지 않을 때 SMTP 서버와 주고받은 응답을 한 줄씩 살펴봅니다. 연결, TLS, 인증 중 어느 단계에서 문제가 생겼는지 확인할 수 있습니다.",
+    "tint": "#c5db77",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/smtp.huny.dev.webp"
+  },
+  {
+    "host": "rc.huny.dev",
+    "url": "https://rc.huny.dev/",
+    "title": "rc",
+    "category": "개발 도구",
+    "description": "터미널에서 실행한 명령을 브라우저로 이어 씁니다. 탭을 닫았다가 돌아와도 세션이 유지됩니다.",
+    "tint": "#a5cec9",
+    "zoom": 1.48,
+    "origin": "50% 46%",
+    "image": "assets/projects/rc.huny.dev.webp"
+  },
+  {
+    "host": "board.huny.dev",
+    "url": "https://board.huny.dev/",
+    "title": "Board",
+    "category": "온라인 화이트보드",
+    "description": "발표 파일과 슬라이드 링크를 보드에 올리고, 손으로 그린 아이디어를 곁에 놓을 수 있습니다.",
+    "tint": "#dfd7a4",
+    "zoom": 1.13,
+    "origin": "52% 48%",
+    "image": "assets/projects/board.huny.dev.webp"
+  },
+  {
+    "host": "ntfy.huny.dev",
+    "url": "https://ntfy.huny.dev/",
+    "title": "Webhook for ntfy",
+    "category": "알림 플러그인",
+    "description": "후니데브가 만든 플러그인으로 AI에서 ntfy 알림을 보내거나 예약하고, 최근에 받은 메시지를 확인할 수 있습니다.",
+    "tint": "#d0d5b6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/ntfy.huny.dev.webp"
+  },
+  {
+    "host": "g729.huny.dev",
+    "url": "https://g729.huny.dev/",
+    "title": "g729",
+    "category": "음성 코덱",
+    "description": "Go로 만든 G.729A 음성 코덱입니다. RTP 통화에 쓰이는 오디오 형식과 코덱의 검증 결과를 함께 소개합니다.",
+    "tint": "#adc9ac",
+    "zoom": 1.08,
+    "origin": "51% 40%",
+    "image": "assets/projects/g729.huny.dev.webp"
+  },
+  {
+    "host": "youself.app",
+    "url": "https://youself.app/",
+    "title": "Self",
+    "category": "개인 지식 보관함",
+    "description": "다시 읽고 싶은 링크, 메모, 파일을 먼저 저장해 두고 나중에 스페이스와 태그로 정리하거나 검색해 꺼내 봅니다.",
+    "tint": "#c5bae9",
+    "zoom": 1.48,
+    "origin": "49% 36%",
+    "image": "assets/projects/youself.app.webp"
+  },
+  {
+    "host": "insights.huny.dev",
+    "url": "https://insights.huny.dev/",
+    "title": "Insights Dashboard",
+    "category": "웹 성능",
+    "description": "웹페이지 주소와 모바일 또는 데스크톱 환경을 선택하면 Google PageSpeed Insights의 성능 지표와 페이지 캡처를 함께 볼 수 있습니다.",
+    "tint": "#b0d5dd",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/insights.huny.dev.webp"
+  },
+  {
+    "host": "pcm.huny.dev",
+    "url": "https://pcm.huny.dev/",
+    "title": "RAW PCM 탐색기",
+    "category": "오디오 분석",
+    "description": "헤더가 없는 PCM 데이터를 여러 비트 깊이와 채널 수로 해석합니다. 후보별 파형을 비교한 뒤 소리를 들어 볼 수 있습니다.",
+    "tint": "#a2bfbb",
+    "zoom": 1.15,
+    "origin": "52% 55%",
+    "image": "assets/projects/pcm.huny.dev.webp"
+  },
+  {
+    "host": "clock.huny.dev",
+    "url": "https://clock.huny.dev/",
+    "title": "Precision Chrono",
+    "category": "웹 시계",
+    "description": "아날로그 바늘 아래에 밀리초까지 표시합니다. 흐르는 시간을 두 가지 눈금으로 읽는 웹 시계입니다.",
+    "tint": "#c1d0e6",
+    "zoom": 1.72,
+    "origin": "50% 48%",
+    "image": "assets/projects/clock.huny.dev.webp"
+  },
+  {
+    "host": "unicode.huny.dev",
+    "url": "https://unicode.huny.dev/",
+    "title": "Unicode Visualizer",
+    "category": "문자 인코딩",
+    "description": "문자 하나를 입력하면 코드 포인트와 UTF-8·16·32 표현이 나란히 펼쳐집니다. 글자가 바이트로 바뀌는 과정을 비교해 보세요.",
+    "tint": "#e9cf83",
+    "zoom": 1.22,
+    "origin": "47% 23%",
+    "image": "assets/projects/unicode.huny.dev.webp"
+  },
+  {
+    "host": "render.huny.dev",
+    "url": "https://render.huny.dev/",
+    "title": "Render Capture",
+    "category": "웹 캡처",
+    "description": "웹페이지 주소를 입력해 화면을 캡처하거나, 링크를 공유할 때 쓰이는 미리보기 제목과 이미지 정보를 읽을 수 있습니다.",
+    "tint": "#c8bde2",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/render.huny.dev.webp"
+  },
+  {
+    "host": "tts.huny.dev",
+    "url": "https://tts.huny.dev/",
+    "title": "Web Speech API",
+    "category": "음성 합성",
+    "description": "문장을 입력하고 브라우저의 목소리, 음높이, 속도를 바꿔 들어봅니다. 이벤트 로그에서 음성 합성 과정을 따라갈 수 있습니다.",
+    "tint": "#c1ccec",
+    "zoom": 1.18,
+    "origin": "49% 36%",
+    "image": "assets/projects/tts.huny.dev.webp"
+  },
+  {
+    "host": "ttf.huny.dev",
+    "url": "https://ttf.huny.dev/",
+    "title": "TTS Text Frontend",
+    "category": "텍스트 정규화",
+    "description": "금액과 시간처럼 숫자와 기호가 섞인 문장을 음성 합성기가 읽을 형태로 바꿉니다. 기준 언어를 고르고 특정 문구를 어떻게 읽을지 지정할 수 있습니다.",
+    "tint": "#dfc6a9",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/ttf.huny.dev.webp"
+  },
+  {
+    "host": "pulse.huny.dev",
+    "url": "https://pulse.huny.dev/",
+    "title": "Pulse",
+    "category": "기술 기록",
+    "description": "후니데브가 개발 현장에서 만난 문제와 도구를 짧은 글로 기록합니다. 관심 있는 태그를 골라 글을 모아 볼 수 있습니다.",
+    "tint": "#dedbd3",
+    "zoom": 1.45,
+    "origin": "53% 51%",
+    "image": "assets/projects/pulse.huny.dev.webp"
+  },
+  {
+    "host": "base64.huny.dev",
+    "url": "https://base64.huny.dev/",
+    "title": "BaseXX Converter",
+    "category": "인코딩 도구",
+    "description": "텍스트와 바이트를 Base16부터 Base85까지 여러 방식으로 인코딩하고 디코딩합니다. 입력값과 변환 결과를 나란히 비교할 수 있습니다.",
+    "tint": "#aec5d4",
+    "zoom": 1.16,
+    "origin": "50% 48%",
+    "image": "assets/projects/base64.huny.dev.webp"
+  },
+  {
+    "host": "autopad.huny.dev",
+    "url": "https://autopad.huny.dev/",
+    "title": "AutoPad",
+    "category": "Windows 앱",
+    "description": "방금 복사한 텍스트와 이미지, 파일을 작은 창에서 확인합니다. 텍스트를 바로 고치거나 이미지에 표시를 더할 수 있습니다.",
+    "tint": "#d9b9a9",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/autopad.huny.dev.webp"
+  },
+  {
+    "host": "samplerate.huny.dev",
+    "url": "https://samplerate.huny.dev/",
+    "title": "Raw SampleRate Detector",
+    "category": "오디오 분석",
+    "description": "오디오 파일의 주파수 대역을 분석해 원래 샘플레이트를 추정합니다. 추정 결과를 파일에 기록된 샘플레이트와 비교할 수 있습니다.",
+    "tint": "#b7c6e7",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/samplerate.huny.dev.webp"
+  },
+  {
+    "host": "rss.huny.dev",
+    "url": "https://rss.huny.dev/?view=development",
+    "title": "RSS 리더",
+    "category": "뉴스 리더",
+    "description": "국내외 뉴스와 기술 매체의 새 글을 시간순으로 모아 봅니다. 개발·오픈소스 탭에서는 릴리스 소식과 개발자 커뮤니티 글을 읽을 수 있습니다.",
+    "tint": "#c0d7c0",
+    "zoom": 1.32,
+    "origin": "39% 28%",
+    "image": "assets/projects/rss.huny.dev.webp"
+  },
+  {
+    "host": "noise.huny.dev",
+    "url": "https://noise.huny.dev/",
+    "title": "White Noise Generator",
+    "category": "오디오 생성",
+    "description": "시작과 끝의 샘플 값이 0인 백색소음을 만듭니다. 길이와 레벨을 정해 파형을 확인하고 WAV나 RAW PCM으로 저장할 수 있습니다.",
+    "tint": "#c6c6eb",
+    "zoom": 1.25,
+    "origin": "54% 36%",
+    "image": "assets/projects/noise.huny.dev.webp"
+  },
+  {
+    "host": "jwt.huny.dev",
+    "url": "https://jwt.huny.dev/",
+    "title": "JWT Encoder/Decoder",
+    "category": "개발 도구",
+    "description": "JWT를 넣으면 헤더와 페이로드를 나눠 보여 줍니다. 값을 편집하고 토큰의 서명도 검증할 수 있습니다.",
+    "tint": "#b9c4d6",
+    "zoom": 1.15,
+    "origin": "48% 36%",
+    "image": "assets/projects/jwt.huny.dev.webp"
+  },
+  {
+    "host": "svg2png.huny.dev",
+    "url": "https://svg2png.huny.dev/",
+    "title": "SVG → PNG",
+    "category": "이미지 변환",
+    "description": "SVG 코드를 입력해 PNG로 미리 보고 이미지 링크를 만듭니다. 링크에서 이미지 크기와 배경색을 지정할 수 있습니다.",
+    "tint": "#b2d5c6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "assets/projects/svg2png.huny.dev.webp"
+  }
+];
+const copy={
+  "play": "재생",
+  "pause": "일시정지",
+  "details": "자세히 보기",
+  "strip": "필름",
+  "screenshot": "실제 화면",
+  "fileSwitch": "en/index.html"
+};
+</script>
+<script src="assets/film.js"></script>
 </html>

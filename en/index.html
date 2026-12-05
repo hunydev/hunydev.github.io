@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171714">
+<meta name="description" content="Explore the services, apps, and developer tools built by HunyDev.">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<title>HunyDev</title>
+<link rel="stylesheet" href="../assets/film.css">
+<header class="mast">
+  <div class="identity"><h1><img class="brand-logo" src="../assets/logo.png" alt="">HunyDev</h1></div>
+  <div class="controls"><span class="tally"><strong id="total"></strong> projects</span>
+    <a class="language" href="../" hreflang="ko" lang="ko" aria-label="한국어">한국어</a>
+    <button class="motion-button" type="button" id="motion" aria-label="Autoplay" aria-pressed="true"><i class="motion-glyph" aria-hidden="true"></i><span>Pause</span></button></div>
+</header>
+<main id="wall" aria-label="HunyDev projects"></main>
+<footer class="imprint"><span class="domain">hunydev.com</span><span class="mouse-hint">Scroll down to advance · Up to reverse · Click for details</span><span class="touch-hint">Swipe to browse · Tap for details</span></footer>
+<dialog id="details" aria-labelledby="detail-title" aria-describedby="detail-text">
+  <div class="detail-layout">
+    <div class="detail-tools">
+      <span class="sheet-kind" id="detail-category"></span>
+      <button type="button" class="close" autofocus>
+        <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        Close
+      </button>
+    </div>
+    <div class="detail-heading">
+      <h2 id="detail-title" aria-live="polite" aria-atomic="true"></h2>
+      <span class="sheet-domain"></span>
+    </div>
+    <figure class="detail-visual">
+      <div class="film-mount"><img class="shot" id="detail-image" width="1440" height="900" decoding="async" alt=""></div>
+      <figcaption class="viewer-controls">
+        <span class="sheet-count"><b id="detail-number"></b><span>/</span><output id="detail-total" aria-live="off"></output></span>
+        <nav class="sheet-nav" aria-label="Browse projects">
+          <button type="button" class="previous" aria-label="Previous project" aria-keyshortcuts="ArrowLeft" title="Previous project">
+            <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+          </button>
+          <button type="button" class="next" aria-label="Next project" aria-keyshortcuts="ArrowRight" title="Next project">
+            <svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </nav>
+      </figcaption>
+    </figure>
+    <p class="sheet-summary" id="detail-text"></p>
+    <div class="sheet-action">
+      <a class="visit" href="#" target="_blank" rel="noopener noreferrer">
+        Visit site<svg class="detail-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+      </a>
+    </div>
+  </div>
+</dialog>
+<template id="frame-template"><div class="frame"><button class="plate" type="button" aria-haspopup="dialog"><span class="titlebar"><span class="title"></span><span class="category"></span></span><span class="window"><img alt="" draggable="false"></span></button><div class="print" aria-hidden="true"><span></span><i></i></div></div></template>
+<script>
+const works=[
+  {
+    "host": "huny.dev",
+    "url": "https://huny.dev/?open=welcome",
+    "title": "huny.dev",
+    "category": "Portfolio",
+    "description": "An editor-inspired home for HunyDev. The Welcome tab leads to projects, apps, documentation, and development notes.",
+    "tint": "#ff8258",
+    "zoom": 1.03,
+    "origin": "35% 35%",
+    "image": "../assets/projects/huny.dev.webp"
+  },
+  {
+    "host": "riano.app",
+    "url": "https://riano.app/",
+    "title": "Riano",
+    "category": "Interactive learning",
+    "description": "Explore math and science through interactive visualizations. Change a variable to see how a graph or simulation responds.",
+    "tint": "#f79b73",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/riano.app.webp"
+  },
+  {
+    "host": "help.huny.dev",
+    "url": "https://help.huny.dev/",
+    "title": "Remote Support",
+    "category": "Screen sharing",
+    "description": "Share your screen and give the session code to the person helping you. They can join the session and guide you as they view your screen.",
+    "tint": "#b0c9e0",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/help.huny.dev.webp"
+  },
+  {
+    "host": "qa.huny.dev",
+    "url": "https://qa.huny.dev/",
+    "title": "qa-hub",
+    "category": "Software testing",
+    "description": "Testers report problems in chat. An AI agent asks follow-up questions, files a bug ticket with steps to reproduce the issue, and asks the original tester to check the fix.",
+    "tint": "#e1bea7",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/qa.huny.dev.webp"
+  },
+  {
+    "host": "blog.huny.dev",
+    "url": "https://blog.huny.dev/",
+    "title": "Huny’s Dev Blog",
+    "category": "Developer blog",
+    "description": "HunyDev writes about AI and software development, sharing code examples and notes from working with new tools.",
+    "tint": "#e1d3aa",
+    "zoom": 1.1,
+    "origin": "50% 52%",
+    "image": "../assets/projects/blog.huny.dev.webp"
+  },
+  {
+    "host": "app.huny.dev",
+    "url": "https://app.huny.dev/",
+    "title": "Huny Companion",
+    "category": "App concept",
+    "description": "Meet Huny, a companion for your coding sessions. Try the focus timer and browse code snippets and terminal notes in the interactive app preview.",
+    "tint": "#f1c1a2",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/app.huny.dev.webp"
+  },
+  {
+    "host": "wavespec.huny.dev",
+    "url": "https://wavespec.huny.dev/",
+    "title": "WaveSpec",
+    "category": "Audio analysis",
+    "description": "Inspect codecs and loudness in audio or video files. Measure vocal pitch and formants or find a track’s tempo locally in your browser.",
+    "tint": "#bfb2f6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/wavespec.huny.dev.webp"
+  },
+  {
+    "host": "call.huny.dev",
+    "url": "https://call.huny.dev/",
+    "title": "HunyCall",
+    "category": "AI communication",
+    "description": "Give an AI agent a way to call with a question, send a text, or deliver a notification. Choose a channel to suit the message.",
+    "tint": "#febc92",
+    "zoom": 1.13,
+    "origin": "57% 50%",
+    "image": "../assets/projects/call.huny.dev.webp"
+  },
+  {
+    "host": "smtp.huny.dev",
+    "url": "https://smtp.huny.dev/",
+    "title": "Postdrop",
+    "category": "Email diagnostics",
+    "description": "Read SMTP responses line by line to see where mail delivery breaks down, from the initial connection through TLS and authentication.",
+    "tint": "#c5db77",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/smtp.huny.dev.webp"
+  },
+  {
+    "host": "rc.huny.dev",
+    "url": "https://rc.huny.dev/",
+    "title": "rc",
+    "category": "Developer tool",
+    "description": "Run a terminal command and follow it in a browser. Close the tab and come back later to the same running session.",
+    "tint": "#a5cec9",
+    "zoom": 1.48,
+    "origin": "50% 46%",
+    "image": "../assets/projects/rc.huny.dev.webp"
+  },
+  {
+    "host": "board.huny.dev",
+    "url": "https://board.huny.dev/",
+    "title": "Board",
+    "category": "Online whiteboard",
+    "description": "Arrange presentation files, links to slide decks, and hand-drawn ideas together on a board.",
+    "tint": "#dfd7a4",
+    "zoom": 1.13,
+    "origin": "52% 48%",
+    "image": "../assets/projects/board.huny.dev.webp"
+  },
+  {
+    "host": "ntfy.huny.dev",
+    "url": "https://ntfy.huny.dev/",
+    "title": "Webhook for ntfy",
+    "category": "Notification plugin",
+    "description": "HunyDev’s plugin lets an AI assistant send and schedule ntfy notifications and retrieve recent messages.",
+    "tint": "#d0d5b6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/ntfy.huny.dev.webp"
+  },
+  {
+    "host": "g729.huny.dev",
+    "url": "https://g729.huny.dev/",
+    "title": "g729",
+    "category": "Speech codec",
+    "description": "A G.729A speech codec written in Go. Explore its RTP audio format and the results of its codec verification tests.",
+    "tint": "#adc9ac",
+    "zoom": 1.08,
+    "origin": "51% 40%",
+    "image": "../assets/projects/g729.huny.dev.webp"
+  },
+  {
+    "host": "youself.app",
+    "url": "https://youself.app/",
+    "title": "Self",
+    "category": "Personal knowledge",
+    "description": "Save a link, note, or file while it is fresh. Come back later to find it with search, or organize it with spaces and tags.",
+    "tint": "#c5bae9",
+    "zoom": 1.48,
+    "origin": "49% 36%",
+    "image": "../assets/projects/youself.app.webp"
+  },
+  {
+    "host": "insights.huny.dev",
+    "url": "https://insights.huny.dev/",
+    "title": "Insights Dashboard",
+    "category": "Web performance",
+    "description": "Choose a URL and a mobile or desktop profile to view Google PageSpeed Insights metrics alongside a screenshot of the page.",
+    "tint": "#b0d5dd",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/insights.huny.dev.webp"
+  },
+  {
+    "host": "pcm.huny.dev",
+    "url": "https://pcm.huny.dev/",
+    "title": "RAW PCM Explorer",
+    "category": "Audio analysis",
+    "description": "Interpret raw PCM audio at different bit depths and channel counts. Compare the candidate waveforms and listen to the result.",
+    "tint": "#a2bfbb",
+    "zoom": 1.15,
+    "origin": "52% 55%",
+    "image": "../assets/projects/pcm.huny.dev.webp"
+  },
+  {
+    "host": "clock.huny.dev",
+    "url": "https://clock.huny.dev/",
+    "title": "Precision Chrono",
+    "category": "Clock",
+    "description": "An analog face and a millisecond readout show the same moment on two different scales.",
+    "tint": "#c1d0e6",
+    "zoom": 1.72,
+    "origin": "50% 48%",
+    "image": "../assets/projects/clock.huny.dev.webp"
+  },
+  {
+    "host": "unicode.huny.dev",
+    "url": "https://unicode.huny.dev/",
+    "title": "Unicode Visualizer",
+    "category": "Text encoding",
+    "description": "Enter a character to see its code point and compare its UTF-8, UTF-16, and UTF-32 representations byte by byte.",
+    "tint": "#e9cf83",
+    "zoom": 1.22,
+    "origin": "47% 23%",
+    "image": "../assets/projects/unicode.huny.dev.webp"
+  },
+  {
+    "host": "render.huny.dev",
+    "url": "https://render.huny.dev/",
+    "title": "Render Capture",
+    "category": "Web capture",
+    "description": "Enter a URL to capture a page or inspect the title and image used in its social link preview.",
+    "tint": "#c8bde2",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/render.huny.dev.webp"
+  },
+  {
+    "host": "tts.huny.dev",
+    "url": "https://tts.huny.dev/",
+    "title": "Web Speech API",
+    "category": "Speech synthesis",
+    "description": "Enter a sentence and hear it in different browser voices. Adjust pitch and speed, then follow speech synthesis events in the log.",
+    "tint": "#c1ccec",
+    "zoom": 1.18,
+    "origin": "49% 36%",
+    "image": "../assets/projects/tts.huny.dev.webp"
+  },
+  {
+    "host": "ttf.huny.dev",
+    "url": "https://ttf.huny.dev/",
+    "title": "TTS Text Frontend",
+    "category": "Text normalization",
+    "description": "Turn amounts, times, and other expressions into text a speech synthesizer can read aloud. Select a language and adjust how individual phrases are read.",
+    "tint": "#dfc6a9",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/ttf.huny.dev.webp"
+  },
+  {
+    "host": "pulse.huny.dev",
+    "url": "https://pulse.huny.dev/",
+    "title": "Pulse",
+    "category": "Field notes",
+    "description": "Short notes on the tools and problems HunyDev encounters while building software. Browse by tag to follow a topic.",
+    "tint": "#dedbd3",
+    "zoom": 1.45,
+    "origin": "53% 51%",
+    "image": "../assets/projects/pulse.huny.dev.webp"
+  },
+  {
+    "host": "base64.huny.dev",
+    "url": "https://base64.huny.dev/",
+    "title": "BaseXX Converter",
+    "category": "Encoding tool",
+    "description": "Encode or decode text and bytes across formats from Base16 to Base85. Compare the source and the converted value side by side.",
+    "tint": "#aec5d4",
+    "zoom": 1.16,
+    "origin": "50% 48%",
+    "image": "../assets/projects/base64.huny.dev.webp"
+  },
+  {
+    "host": "autopad.huny.dev",
+    "url": "https://autopad.huny.dev/",
+    "title": "AutoPad",
+    "category": "Windows app",
+    "description": "Preview text, images, and files as you copy them. Edit copied text or mark up an image from the clipboard preview.",
+    "tint": "#d9b9a9",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/autopad.huny.dev.webp"
+  },
+  {
+    "host": "samplerate.huny.dev",
+    "url": "https://samplerate.huny.dev/",
+    "title": "Raw SampleRate Detector",
+    "category": "Audio analysis",
+    "description": "Estimate the original sample rate from an audio file’s frequency range and compare it with the sample rate recorded in the file.",
+    "tint": "#b7c6e7",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/samplerate.huny.dev.webp"
+  },
+  {
+    "host": "rss.huny.dev",
+    "url": "https://rss.huny.dev/?view=development",
+    "title": "RSS Reader",
+    "category": "Feed reader",
+    "description": "Browse Korean and international news feeds in time order. The development and open-source view brings together release announcements and community posts.",
+    "tint": "#c0d7c0",
+    "zoom": 1.32,
+    "origin": "39% 28%",
+    "image": "../assets/projects/rss.huny.dev.webp"
+  },
+  {
+    "host": "noise.huny.dev",
+    "url": "https://noise.huny.dev/",
+    "title": "White Noise Generator",
+    "category": "Audio generator",
+    "description": "Generate white noise whose first and last samples are zero. Set the duration and level, inspect the waveform, and export WAV or raw PCM audio.",
+    "tint": "#c6c6eb",
+    "zoom": 1.25,
+    "origin": "54% 36%",
+    "image": "../assets/projects/noise.huny.dev.webp"
+  },
+  {
+    "host": "jwt.huny.dev",
+    "url": "https://jwt.huny.dev/",
+    "title": "JWT Encoder/Decoder",
+    "category": "Developer tool",
+    "description": "Paste a JSON Web Token to inspect its header and payload, edit claims, and verify the signature.",
+    "tint": "#b9c4d6",
+    "zoom": 1.15,
+    "origin": "48% 36%",
+    "image": "../assets/projects/jwt.huny.dev.webp"
+  },
+  {
+    "host": "svg2png.huny.dev",
+    "url": "https://svg2png.huny.dev/",
+    "title": "SVG → PNG",
+    "category": "Image conversion",
+    "description": "Enter SVG markup to preview a PNG and get an image link. Set the size and background color in the link.",
+    "tint": "#b2d5c6",
+    "zoom": 1,
+    "origin": "50% 50%",
+    "image": "../assets/projects/svg2png.huny.dev.webp"
+  }
+];
+const copy={
+  "play": "Play",
+  "pause": "Pause",
+  "details": "View details",
+  "strip": "Film strip",
+  "screenshot": "screenshot",
+  "fileSwitch": "../index.html"
+};
+</script>
+<script src="../assets/film.js"></script>
+</html>
